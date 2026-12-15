@@ -1,0 +1,30 @@
+name: Tests E2E TestCafe
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Démarrer le serveur PHP
+        run: |
+          php -S localhost:8000 -t public &
+          sleep 2
+
+      - name: Lancer TestCafe
+        run: npx testcafe chrome:headless tests/e2e.test.js
